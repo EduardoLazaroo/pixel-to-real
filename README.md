@@ -1,82 +1,114 @@
-# Desafios de Processamento Digital de Imagens (PDI)
+# Pixel to Real — Imagem sintética vs. captura real
+
+Experimentos de Processamento Digital de Imagens que comparam um modelo sintético ideal com a fotografia da mesma cena, medindo diferença, ruído e desfoque introduzidos pela câmera.
 
 [![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![OpenCV](https://img.shields.io/badge/OpenCV-4.12-5C3EE8?logo=opencv&logoColor=white)](https://opencv.org/)
-[![Status](https://img.shields.io/badge/Execução-100%25_Validada-success)](#)
+[![OpenCV](https://img.shields.io/badge/OpenCV-4.x-5C3EE8?logo=opencv&logoColor=white)](https://opencv.org/)
+[![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-green)](LICENSE)
 
-Coleção de experimentos científicos voltados aos fundamentos matemáticos e físicos do **Processamento Digital de Imagens (PDI)**. O projeto investiga quantitativamente a transição entre imagens ideais geradas sinteticamente e fotografias reais capturadas por sensores ópticos.
+> Contexto: desafio 2 da disciplina de Processamento de Imagens Digitais do mestrado em Visão Computacional (UNESP), desenvolvido em 2026.
 
----
+## Sobre
 
-## 📌 1. Visão Geral e Experimentos Validados
+O ponto de partida é uma imagem sintética de 256 × 256 px com 16 blocos em tons de cinza (`img4.ppm`, gerada por `recorte.py`). Essa imagem foi exibida e fotografada (`imgs/5-1Rec.JPG`), e o script `codigo_desafio_2.py` alinha as duas versões e quantifica o que mudou no caminho entre o pixel ideal e o sensor.
 
-O repositório implementa cinco experimentos essenciais de análise e calibração de visão computacional:
+Cada etapa corresponde a um item do enunciado (`DesafiosPDI.pdf`): diferença absoluta entre as imagens, perfil de uma borda, estimativa estatística do ruído em uma região homogênea, simulação de degradação com ruído gaussiano e estimativa do desfoque pela largura de transição da borda (ESF/LSF).
 
-1. **Experimento 1 (Alinhamento e Diferença Espectral):** Recorte central, reamostragem e cálculo da diferença absoluta $|g(x,y) - f(x,y)|$ com métricas de MAE e MSE.
-2. **Experimento 2 (Perfil de Borda e Efeito Degrau):** Análise de corte unidimensional contrastando o degrau ideal da imagem sintética com a transição contínua e suave da captura real.
-3. **Experimento 3 (Modelagem de Ruído de Sensor):** Extração de perturbações em regiões homogêneas de fundo e estimação empírica de média e desvio padrão gaussiano.
-4. **Experimento 4 (Simulação de Degradação):** Injeção de ruído paramétrico sobre matriz sintética e mensuração da Relação Sinal-Ruído de Pico (PSNR).
-5. **Experimento 5 (Estimativa de Desfoque Óptico via ESF/LSF):** Cálculo da *Edge Spread Function* (ESF) e sua derivada direcional *Line Spread Function* (LSF), identificando a largura de transição de 10% a 90% ($\Delta x$).
+## Funcionalidades
 
----
+- **Experimento 1 — Diferença:** recorte central/redimensionamento para 256 × 256 e mapa |g − f|, com MAE e MSE.
+- **Experimento 2 — Perfil de borda:** corte horizontal comparando o degrau ideal com a transição suavizada da foto.
+- **Experimento 3 — Ruído:** histograma de g − f em uma região de 80 × 80 px.
+- **Experimento 4 — Simulação:** ruído gaussiano com a média e o desvio estimados somado à imagem sintética; MSE e PSNR contra a captura.
+- **Experimento 5 — Desfoque:** ESF, LSF (derivada) e largura Δx entre 10% e 90% da transição.
+- **Gerador de modelos:** `recorte.py` cria cinco imagens PPM (P3) de calibração.
 
-## 📊 2. Evidências Visuais da Execução Real
+## Demonstração
 
-| Experimento | Evidência Gráfica |
-| :--- | :--- |
-| **Exp 1: Diferença e Alinhamento** | ![Diferença](evidencias/exp1_diferenca_alinhamento.png) |
-| **Exp 2: Perfil de Borda** | ![Perfil](evidencias/exp2_perfil_borda.png) |
-| **Exp 3: Histograma de Ruído** | ![Histograma](evidencias/exp3_histograma_ruido.png) |
-| **Exp 4: Degradação e PSNR** | ![Simulação](evidencias/exp4_simulacao_ruido.png) |
-| **Exp 5: Curvas ESF / LSF** | ![ESF LSF](evidencias/exp5_desfoque_esf_lsf.png) |
+| Diferença e alinhamento | Perfil de borda |
+|---|---|
+| ![Diferença](evidencias/exp1_diferenca_alinhamento.png) | ![Perfil](evidencias/exp2_perfil_borda.png) |
 
----
+| Histograma do ruído | Simulação de degradação |
+|---|---|
+| ![Ruído](evidencias/exp3_histograma_ruido.png) | ![Simulação](evidencias/exp4_simulacao_ruido.png) |
 
-## ⚙️ 3. Como Executar
+![ESF e LSF](evidencias/exp5_desfoque_esf_lsf.png)
 
-1. **Instale as dependências:**
-   ```bash
-   pip install -r requirements.txt
-   ```
+## Tecnologias
 
-2. **Gere os modelos sintéticos em formato PPM:**
-   ```bash
-   python recorte.py
-   ```
+| Camada | Tecnologia |
+|---|---|
+| Linguagem | Python 3.13 |
+| Processamento de imagens | OpenCV, Pillow |
+| Computação numérica | NumPy |
+| Gráficos | Matplotlib |
 
-3. **Execute os testes e experimentos de comparação:**
-   ```bash
-   python codigo_desafio_2.py --synthetic img4.ppm --capture imgs/5-1Rec.JPG
-   ```
-
----
-
-## 📁 4. Estrutura do Repositório
+## Estrutura do projeto
 
 ```text
-pid/
-├── evidencias/                                  # Gráficos e evidências gerados
-│   ├── exp1_diferenca_alinhamento.png
-│   ├── exp2_perfil_borda.png
-│   ├── exp3_histograma_ruido.png
-│   ├── exp4_simulacao_ruido.png
-│   ├── exp5_desfoque_esf_lsf.png
-│   └── log_execucao_real.txt
-├── imgs/                                        # Fotografias capturadas reais
-│   └── 5-1Rec.JPG
-├── temporario/                                  # Artefatos auxiliares
-├── codigo_desafio_2.py                          # Algoritmos de comparação, ESF e ruído
-├── recorte.py                                   # Gerador de matrizes PPM
-├── PID_Fundamentos_Relatorio_Publicacao.docx    # Relatório executivo completo em Word
-├── APRESENTACAO.md                              # Roteiro de pitch e divulgação
-├── DesafiosPDI.pdf                              # Enunciados teóricos de referência
-├── img4.ppm                                     # Modelo sintético de calibração
-├── requirements.txt                             # Dependências Python
-└── README.md                                    # Documentação técnica
+pixel-to-real/
+├── codigo_desafio_2.py   # Experimentos 1 a 5
+├── recorte.py            # Gera os modelos sintéticos img0.ppm … img4.ppm
+├── img4.ppm              # Modelo sintético usado na comparação
+├── imgs/5-1Rec.JPG       # Fotografia correspondente ao img4.ppm
+├── temporario/           # Outras capturas recortadas usadas durante a disciplina
+├── evidencias/           # Figuras e log da execução usada no relatório
+├── DesafiosPDI.pdf       # Enunciado dos desafios
+└── PID_Fundamentos_Relatorio_Publicacao.docx
 ```
 
----
+## Como executar
 
-## 📄 5. Material de Publicação
+### Pré-requisitos
 
-O documento executivo consolidado com todas as equações, gráficos com alta resolução e contextualização para portfólio profissional está disponível no arquivo [`PID_Fundamentos_Relatorio_Publicacao.docx`](file:///d:/projetos/pid/PID_Fundamentos_Relatorio_Publicacao.docx).
+- Python 3.10 ou superior (testado com 3.13)
+
+### Instalação
+
+```bash
+git clone https://github.com/EduardoLazaroo/pixel-to-real.git
+cd pixel-to-real
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+### Rodando
+
+```bash
+# (opcional) regera os modelos sintéticos; --mostrar abre cada imagem
+python recorte.py
+
+# compara o modelo com a foto e abre os gráficos em janelas
+python codigo_desafio_2.py --synthetic img4.ppm --capture imgs/5-1Rec.JPG
+
+# mesma execução salvando os PNGs em saida/ e com ruído reprodutível
+python codigo_desafio_2.py --synthetic img4.ppm --capture imgs/5-1Rec.JPG --save-dir saida --seed 42
+```
+
+Sem `--synthetic`/`--capture`, o script pareia automaticamente os `.ppm` da raiz com as fotos de `imgs/` pelo primeiro número do nome.
+
+## Resultados
+
+Saída de `codigo_desafio_2.py` para `img4.ppm` × `imgs/5-1Rec.JPG` (`--seed 42`):
+
+| Métrica | Valor |
+|---|---|
+| MAE entre sintética e captura | 55,79 |
+| MSE entre sintética e captura | 4591,45 |
+| Ruído estimado (média / desvio) | −99,56 / 22,99 |
+| Simulação: MSE / PSNR | 1553,33 / 16,22 dB |
+| Largura de transição da borda (Δx 10–90%) | 9 px |
+
+MAE e MSE coincidem com `evidencias/log_execucao_real.txt`. A média do "ruído" muito negativa mostra que a diferença entre foto e modelo é dominada por mudança de brilho/exposição, e não só por ruído aleatório; por isso a simulação ainda fica em torno de 16 dB de PSNR.
+
+As figuras de `evidencias/` e os valores de ruído e Δx do log (−107,64 / 22,27 e 29 px) vêm de uma execução com parâmetros diferentes (o gráfico de ESF, por exemplo, cobre 100 px). O script versionado usa a linha 128, colunas 100–150, e a região de ruído [20:100, 20:100].
+
+## Autor
+
+**Eduardo Lázaro** — [GitHub](https://github.com/EduardoLazaroo) · [LinkedIn](https://www.linkedin.com/in/eduardo-lazaro666/)
+
+## Licença
+
+Distribuído sob a licença MIT. Veja [LICENSE](LICENSE).
