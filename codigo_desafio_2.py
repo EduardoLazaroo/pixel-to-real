@@ -1,11 +1,26 @@
-﻿import argparse
+import argparse
 import glob
 import os
 import re
 
 import cv2
 import numpy as np
+import matplotlib
 import matplotlib.pyplot as plt
+
+# Pasta onde as figuras sao salvas; None mantem a exibicao interativa (plt.show)
+SAVE_DIR = None
+
+
+def finish_figure(name):
+    if SAVE_DIR:
+        os.makedirs(SAVE_DIR, exist_ok=True)
+        path = os.path.join(SAVE_DIR, f"{name}.png")
+        plt.savefig(path, dpi=150, bbox_inches='tight')
+        plt.close()
+        print(f"Figura salva em: {path}")
+    else:
+        plt.show()
 
 
 def natural_sort_key(path):
@@ -78,6 +93,8 @@ def plot_difference(f, g, title_prefix):
     print("EXPERIMENTO 1 - Diferença entre imagem sintética e capturada")
 
     diff = g - f
+    print(f"MAE: {np.mean(np.abs(diff)):.4f}")
+    print(f"MSE: {np.mean(diff ** 2):.4f}\n")
 
     plt.figure(figsize=(10, 4))
     plt.subplot(131)
@@ -97,7 +114,7 @@ def plot_difference(f, g, title_prefix):
     plt.axis('off')
 
     plt.tight_layout()
-    plt.show()
+    finish_figure("exp1_diferenca_alinhamento")
 
     return diff
 
@@ -115,7 +132,7 @@ def plot_edge_profile(f, g, row, col_slice, title_prefix):
     plt.title('Perfil de intensidade da borda')
     plt.legend()
     plt.grid()
-    plt.show()
+    finish_figure("exp2_perfil_borda")
 
     return perfil_f, perfil_g
 
@@ -128,7 +145,7 @@ def plot_noise_histogram(n, title_prefix):
     plt.hist(n.ravel(), bins=50, density=True)
     plt.title('Histograma do ruído')
     plt.grid()
-    plt.show()
+    finish_figure("exp3_histograma_ruido")
 
 
 def simulate_noise(f, g, n):
@@ -149,6 +166,16 @@ def simulate_noise(f, g, n):
 
     print(f"MSE: {mse:.2f}")
     print(f"PSNR: {psnr:.2f} dB\n")
+
+    plt.figure(figsize=(10, 4))
+    for i, (img, title) in enumerate([(f, 'Sintética f'), (g_s, 'Simulada f + ruído'), (g, 'Capturada g')]):
+        plt.subplot(1, 3, i + 1)
+        plt.imshow(img, cmap='gray', vmin=0, vmax=255)
+        plt.title(title)
+        plt.axis('off')
+    plt.suptitle(f'Simulação de degradação (PSNR = {psnr:.2f} dB)')
+    plt.tight_layout()
+    finish_figure("exp4_simulacao_ruido")
 
     return mse, psnr, g_s
 
@@ -183,7 +210,7 @@ def plot_blur_metrics(esf, title_prefix):
     plt.title('Análise de desfoque')
     fig.legend()
     plt.grid()
-    plt.show()
+    finish_figure("exp5_desfoque_esf_lsf")
 
 
 def compare_pair(synth_path, capture_path, dim=256):
@@ -220,17 +247,27 @@ def compare_pair(synth_path, capture_path, dim=256):
 
 
 def parse_args():
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--synthetic')
-    parser.add_argument('--capture')
-    parser.add_argument('--capture-dir', default='imgs')
-    parser.add_argument('--dim', type=int, default=256)
-    parser.add_argument('--all', action='store_true')
+    parser = argparse.ArgumentParser(
+        description="Compara imagens sintéticas (PPM) com capturas reais da mesma cena."
+    )
+    parser.add_argument('--synthetic', help='imagem sintética (ex.: img4.ppm)')
+    parser.add_argument('--capture', help='fotografia correspondente (ex.: imgs/5-1Rec.JPG)')
+    parser.add_argument('--capture-dir', default='imgs',
+                        help='pasta de capturas usada quando --synthetic/--capture não são informados')
+    parser.add_argument('--dim', type=int, default=256, help='lado da região comparada, em pixels')
+    parser.add_argument('--save-dir', help='salva as figuras em PNG nesta pasta em vez de abrir janelas')
+    parser.add_argument('--seed', type=int, help='semente do ruído simulado no Experimento 4')
     return parser.parse_args()
 
 
 def main():
+    global SAVE_DIR
     args = parse_args()
+    if args.save_dir:
+        matplotlib.use('Agg')
+        SAVE_DIR = args.save_dir
+    if args.seed is not None:
+        np.random.seed(args.seed)
     base_dir = os.path.dirname(os.path.abspath(__file__))
 
     if args.synthetic and args.capture:

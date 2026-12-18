@@ -1,4 +1,9 @@
+import sys
+
 from PIL import Image
+
+# Abre cada imagem gerada no visualizador padrao apenas com: python recorte.py --mostrar
+MOSTRAR = "--mostrar" in sys.argv
 
 
 def save_ppm(filename, width, height, pixels):
@@ -8,6 +13,11 @@ def save_ppm(filename, width, height, pixels):
             for (r, g, b) in row:
                 f.write(f"{r} {g} {b} ")
             f.write("\n")
+
+
+def show(filename):
+    if MOSTRAR:
+        Image.open(filename).show()
 
 
 def create_canvas(w, h, color):
@@ -28,7 +38,7 @@ def image0():
     canvas = create_canvas(w, h, (180, 180, 180))  # cinza médio
 
     save_ppm("img0.ppm", w, h, canvas)
-    Image.open("img0.ppm").show()
+    show("img0.ppm")
 
 
 # ------------------------
@@ -50,7 +60,7 @@ def image1():
     draw_rect(canvas, 146, 150, 186, 180, (80, 80, 80))
 
     save_ppm("img1.ppm", w, h, canvas)
-    Image.open("img1.ppm").show()
+    show("img1.ppm")
 
 
 # ------------------------
@@ -67,7 +77,7 @@ def image2():
     draw_rect(canvas, 128, 128, 256, 256, (230, 230, 230))# mais claro
 
     save_ppm("img2.ppm", w, h, canvas)
-    Image.open("img2.ppm").show()
+    show("img2.ppm")
 
 
 # ------------------------
@@ -81,11 +91,11 @@ def image3():
     draw_rect(canvas, 0, 128, 256, 256, (90, 90, 90))
 
     save_ppm("img3.ppm", w, h, canvas)
-    Image.open("img3.ppm").show()
+    show("img3.ppm")
 
 
 # ------------------------
-# (e) Modelo 4 (o seu)
+# (e) Modelo 4 - 16 blocos em degradê (usado nos experimentos)
 # ------------------------
 def image4():
     w, h = 256, 256
@@ -105,7 +115,7 @@ def image4():
             draw_rect(canvas, x1, y1, x2, y2, color)
 
     save_ppm("img4.ppm", w, h, canvas)
-    Image.open("img4.ppm").show()
+    show("img4.ppm")
 
 
 # ------------------------
@@ -117,3 +127,4 @@ if __name__ == "__main__":
     image2()
     image3()
     image4()
+    print("Modelos sintéticos gerados: img0.ppm a img4.ppm")
