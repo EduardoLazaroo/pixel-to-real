@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Modelos sintéticos gerados por recorte.py (apenas img4.ppm é versionado)
+img0.ppm
+img1.ppm
+img2.ppm
+img3.ppm
+
+# Figuras geradas com --save-dir
+saida/
+
+# Sistema / IDE
+.DS_Store
+.idea/
+.vscode/
