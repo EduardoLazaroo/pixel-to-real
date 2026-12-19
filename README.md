@@ -107,7 +107,7 @@ As figuras de `evidencias/` e os valores de ruído e Δx do log (−107,64 / 22,
 
 ## Autor
 
-**Eduardo Lázaro** — [GitHub](https://github.com/EduardoLazaroo) · [LinkedIn](https://www.linkedin.com/in/eduardo-lazaro666/)
+**Eduardo Lázaro** — [GitHub](https://github.com/EduardoLazaroo) · [LinkedIn](https://www.linkedin.com/in/eduardo-lazaroo/)
 
 ## Licença
 
