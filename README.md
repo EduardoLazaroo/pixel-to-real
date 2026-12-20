@@ -1,5 +1,7 @@
 # Pixel to Real — Imagem sintética vs. captura real
 
+![Pixel to Real — Imagem sintética vs. captura real](docs/thumbnail.webp)
+
 Experimentos de Processamento Digital de Imagens que comparam um modelo sintético ideal com a fotografia da mesma cena, medindo diferença, ruído e desfoque introduzidos pela câmera.
 
 [![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](https://www.python.org/)
